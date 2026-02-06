@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TailwindCSS Space & Margin 完全ガイド</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --spacing: 0.25rem; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  .demo-box {
+    background: #3b82f6;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 40px;
+  }
+  .demo-container {
+    background: #f1f5f9;
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 0;
+    position: relative;
+  }
+  .demo-container-inner {
+    background: #e2e8f0;
+    border-radius: 6px;
+  }
+  .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 13px;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  .highlight { color: #38bdf8; }
+  .highlight2 { color: #a78bfa; }
+  .highlight3 { color: #34d399; }
+  .comment { color: #64748b; }
+  .section-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border: 1px solid #e2e8f0;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+  }
+  .section-subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 16px;
+  }
+  .arrow-label {
+    font-size: 11px;
+    color: #ef4444;
+    font-weight: 700;
+  }
+  .margin-indicator {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px dashed #ef4444;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: #3b82f6;
+    color: white;
+  }
+  .tab-btn:not(.active) {
+    background: #f1f5f9;
+    color: #64748b;
+  }
+  .tab-btn:hover:not(.active) {
+    background: #e2e8f0;
+  }
+  .slider-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .slider-container input[type="range"] {
+    flex: 1;
+    height: 6px;
+    -webkit-appearance: none;
+    background: #cbd5e1;
+    border-radius: 3px;
+    outline: none;
+  }
+  .slider-container input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #3b82f6;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-purple { background: #ede9fe; color: #6d28d9; }
+  .badge-green { background: #d1fae5; color: #047857; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+  .concept-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 20px;
+  }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <!-- Header -->
+  <div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">🎨 TailwindCSS Space & Margin</h1>
+    <h2 class="text-3xl font-bold text-gray-900 mb-2">完全ビジュアルガイド</h2>
+    <p class="text-gray-500">各ユーティリティクラスの意味と動作を視覚的に理解しよう</p>
+  </div>
+
+  <!-- ===== 0. 基本コンセプト ===== -->
+  <div class="section-card">
+    <div class="section-title">🧠 まず最初に: --spacing 変数とは？</div>
+    <div class="section-subtitle">すべての数値ベースクラスの基盤</div>
+
+    <div class="code-block mb-4">
+      <span class="comment">/* TailwindCSS v4 のデフォルト設定 */</span><br>
+      <span class="highlight">:root</span> {<br>
+      &nbsp;&nbsp;<span class="highlight2">--spacing</span>: <span class="highlight3">0.25rem</span>; <span class="comment">/* = 4px */</span><br>
+      }<br><br>
+      <span class="comment">/* mt-4 は以下に展開される: */</span><br>
+      <span class="highlight">margin-top</span>: calc(<span class="highlight2">var(--spacing)</span> * <span class="highlight3">4</span>);<br>
+      <span class="comment">/*         = calc(0.25rem * 4)  */</span><br>
+      <span class="comment">/*         = 1rem = 16px        */</span>
+    </div>
+
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <p class="text-sm text-blue-800">
+        <strong>💡 ポイント:</strong> <code>--spacing</code> は <strong>0.25rem (4px)</strong> がデフォルト。
+        数値を掛け算して実際のサイズが決まるので、<code>mt-1</code> = 4px、<code>mt-2</code> = 8px、<code>mt-4</code> = 16px ... というように <strong>4px刻み</strong> で増えていく！
+      </p>
+    </div>
+
+    <!-- スケール表 -->
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-gray-50">
+            <th class="text-left p-2 border">クラス</th>
+            <th class="text-left p-2 border">計算</th>
+            <th class="text-left p-2 border">結果</th>
+            <th class="text-left p-2 border">ビジュアル</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="p-2 border font-mono text-blue-600">mt-0</td><td class="p-2 border font-mono text-xs">0.25rem × 0</td><td class="p-2 border"><strong>0px</strong></td><td class="p-2 border"><div style="width:0;height:12px;background:#3b82f6;border-radius:2px;min-width:2px"></div></td></tr>
+          <tr><td class="p-2 border font-mono text-blue-600">mt-1</td><td class="p-2 border font-mono text-xs">0.25rem × 1</td><td class="p-2 border"><strong>4px</strong></td><td class="p-2 border"><div style="width:16px;height:12px;background:#3b82f6;border-radius:2px"></div></td></tr>
+          <tr><td class="p-2 border font-mono text-blue-600">mt-2</td><td class="p-2 border font-mono text-xs">0.25rem × 2</td><td class="p-2 border"><strong>8px</strong></td><td class="p-2 border"><div style="width:32px;height:12px;background:#3b82f6;border-radius:2px"></div></td></tr>
+          <tr><td class="p-2 border font-mono text-blue-600">mt-4</td><td class="p-2 border font-mono text-xs">0.25rem × 4</td><td class="p-2 border"><strong>16px</strong></td><td class="p-2 border"><div style="width:64px;height:12px;background:#3b82f6;border-radius:2px"></div></td></tr>
+          <tr><td class="p-2 border font-mono text-blue-600">mt-8</td><td class="p-2 border font-mono text-xs">0.25rem × 8</td><td class="p-2 border"><strong>32px</strong></td><td class="p-2 border"><div style="width:128px;height:12px;background:#3b82f6;border-radius:2px"></div></td></tr>
+          <tr><td class="p-2 border font-mono text-blue-600">mt-16</td><td class="p-2 border font-mono text-xs">0.25rem × 16</td><td class="p-2 border"><strong>64px</strong></td><td class="p-2 border"><div style="width:200px;height:12px;background:#3b82f6;border-radius:2px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 1. mt/mr/mb/ml 基本 ===== -->
+  <div class="section-card">
+    <div class="section-title">📏 セクション1: mt / mr / mb / ml (方向別マージン)</div>
+    <div class="section-subtitle">各方向に個別にマージンを設定する</div>
+
+    <div class="grid grid-cols-2 gap-6 mb-4">
+      <!-- mt -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-blue">mt-6</span>
+          <span class="text-xs text-gray-500">margin-top: 24px</span>
+        </div>
+        <div class="demo-container p-0 overflow-hidden">
+          <div style="padding:4px 8px;font-size:11px;color:#64748b;background:#fff">↑ 親の上端</div>
+          <div style="background:rgba(239,68,68,0.15);height:24px;border-bottom:1px dashed #ef4444;display:flex;align-items:center;justify-content:center">
+            <span class="arrow-label">← mt-6 = 24px →</span>
+          </div>
+          <div class="demo-box" style="border-radius:0 0 6px 6px">Box</div>
+        </div>
+      </div>
+
+      <!-- mr -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-blue">mr-6</span>
+          <span class="text-xs text-gray-500">margin-right: 24px</span>
+        </div>
+        <div class="demo-container p-2">
+          <div style="display:flex;align-items:center;">
+            <div class="demo-box">Box</div>
+            <div style="background:rgba(239,68,68,0.15);width:24px;height:40px;border-left:1px dashed #ef4444;border-right:1px dashed #ef4444;display:flex;align-items:center;justify-content:center">
+              <span class="arrow-label" style="writing-mode:vertical-lr;font-size:9px">mr-6</span>
+            </div>
+            <div style="flex:1;text-align:right;font-size:11px;color:#64748b">親の右端 →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mb -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-blue">mb-6</span>
+          <span class="text-xs text-gray-500">margin-bottom: 24px</span>
+        </div>
+        <div class="demo-container p-0 overflow-hidden">
+          <div class="demo-box" style="border-radius:6px 6px 0 0">Box</div>
+          <div style="background:rgba(239,68,68,0.15);height:24px;border-top:1px dashed #ef4444;display:flex;align-items:center;justify-content:center">
+            <span class="arrow-label">← mb-6 = 24px →</span>
+          </div>
+          <div style="padding:4px 8px;font-size:11px;color:#64748b;background:#fff">↓ 親の下端</div>
+        </div>
+      </div>
+
+      <!-- ml -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-blue">ml-6</span>
+          <span class="text-xs text-gray-500">margin-left: 24px</span>
+        </div>
+        <div class="demo-container p-2">
+          <div style="display:flex;align-items:center;">
+            <div style="font-size:11px;color:#64748b">← 親の左端</div>
+            <div style="background:rgba(239,68,68,0.15);width:24px;height:40px;border-left:1px dashed #ef4444;border-right:1px dashed #ef4444;display:flex;align-items:center;justify-content:center">
+              <span class="arrow-label" style="writing-mode:vertical-lr;font-size:9px">ml-6</span>
+            </div>
+            <div class="demo-box">Box</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <span class="comment">&lt;!-- CSS出力 --&gt;</span><br>
+      <span class="highlight">.mt-6</span> { margin-top: <span class="highlight3">calc(var(--spacing) * 6)</span>; } <span class="comment">/* = 24px */</span><br>
+      <span class="highlight">.mr-6</span> { margin-right: <span class="highlight3">calc(var(--spacing) * 6)</span>; }<br>
+      <span class="highlight">.mb-6</span> { margin-bottom: <span class="highlight3">calc(var(--spacing) * 6)</span>; }<br>
+      <span class="highlight">.ml-6</span> { margin-left: <span class="highlight3">calc(var(--spacing) * 6)</span>; }
+    </div>
+  </div>
+
+  <!-- ===== 2. 負のマージン ===== -->
+  <div class="section-card">
+    <div class="section-title">➖ セクション2: 負のマージン (-mt, -mr, -mb, -ml)</div>
+    <div class="section-subtitle">要素を逆方向に引っ張る</div>
+
+    <div class="grid grid-cols-1 gap-4 mb-4">
+      <!-- 正常 vs 負マージン -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="badge badge-green">mt-4 (正)</span>
+          </div>
+          <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8">
+            <div style="background:#fbbf24;padding:8px;border-radius:4px;font-size:12px;font-weight:600;text-align:center;margin-bottom:8px">上の要素</div>
+            <div style="margin-top:16px;background:#3b82f6;color:white;padding:8px;border-radius:4px;font-size:12px;font-weight:600;text-align:center;position:relative">
+              mt-4 の要素
+              <div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:2px;height:16px;background:#ef4444"></div>
+              <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:9px;color:#ef4444;font-weight:700;white-space:nowrap">↕ 16px下へ</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="badge badge-red">-mt-4 (負)</span>
+          </div>
+          <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8">
+            <div style="background:#fbbf24;padding:8px;border-radius:4px;font-size:12px;font-weight:600;text-align:center;margin-bottom:8px">上の要素</div>
+            <div style="margin-top:-16px;background:#3b82f6;color:white;padding:8px;border-radius:4px;font-size:12px;font-weight:600;text-align:center;position:relative;opacity:0.9">
+              -mt-4 の要素 (重なる!)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <span class="comment">/* 正のマージン: 要素を押し下げる */</span><br>
+      <span class="highlight">.mt-4</span>  { margin-top: <span class="highlight3">calc(var(--spacing) * 4)</span>; }  <span class="comment">/* = +16px */</span><br><br>
+      <span class="comment">/* 負のマージン: 要素を引き上げる（重なる） */</span><br>
+      <span class="highlight">.-mt-4</span> { margin-top: <span class="highlight3">calc(var(--spacing) * -4)</span>; } <span class="comment">/* = -16px */</span>
+    </div>
+
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-4">
+      <p class="text-sm text-amber-800">
+        <strong>⚠️ 負のマージンの使いどころ:</strong> 要素を重ねたり、親要素からはみ出させたいときに使う。
+        カード画像をヘッダーに重ねたり、コンテンツを少し上にずらすデザインパターンでよく使われる。
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== 3. 特殊値 ===== -->
+  <div class="section-card">
+    <div class="section-title">✨ セクション3: 特殊値 (auto, px)</div>
+    <div class="section-subtitle">数値以外の便利なマージン値</div>
+
+    <div class="grid grid-cols-1 gap-6 mb-4">
+      <!-- mt-auto -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-purple">mt-auto / ml-auto</span>
+          <span class="text-xs text-gray-500">margin: auto → 残りスペースを自動で埋める</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <!-- ml-auto 例 -->
+          <div>
+            <p class="text-xs text-gray-600 mb-1 font-semibold">ml-auto で右寄せ:</p>
+            <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8;display:flex">
+              <div style="margin-left:auto;background:#8b5cf6;color:white;padding:8px 16px;border-radius:4px;font-size:12px;font-weight:600">
+                ml-auto →
+              </div>
+            </div>
+          </div>
+          <!-- mx-auto 例 -->
+          <div>
+            <p class="text-xs text-gray-600 mb-1 font-semibold">mx-auto で中央寄せ:</p>
+            <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8">
+              <div style="margin-left:auto;margin-right:auto;width:120px;background:#8b5cf6;color:white;padding:8px 16px;border-radius:4px;font-size:12px;font-weight:600;text-align:center">
+                mx-auto
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mt-px -->
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge badge-green">mt-px / -mt-px</span>
+          <span class="text-xs text-gray-500">ちょうど1px（--spacing計算を使わない）</span>
+        </div>
+        <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8">
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div>
+              <div style="background:#fbbf24;padding:6px;border-radius:4px 4px 0 0;font-size:11px;text-align:center;font-weight:600">ボーダー</div>
+              <div style="height:1px;background:#ef4444;position:relative">
+                <span style="position:absolute;left:110%;top:-8px;font-size:9px;color:#ef4444;font-weight:700;white-space:nowrap">← 1px</span>
+              </div>
+              <div style="background:#3b82f6;color:white;padding:6px;border-radius:0 0 4px 4px;font-size:11px;text-align:center;font-weight:600">mt-px</div>
+            </div>
+            <div class="text-xs text-gray-600" style="max-width:300px;padding-top:4px">
+              <strong>用途:</strong> ボーダーの重なりを微調整したり、1px単位のピクセルパーフェクトな位置調整に使う。<code>--spacing</code> の計算を介さず、直接 <code>1px</code> が設定される。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <span class="highlight">.mt-auto</span> { margin-top: <span class="highlight3">auto</span>; }<br>
+      <span class="highlight">.ml-auto</span> { margin-left: <span class="highlight3">auto</span>; } <span class="comment">/* Flexboxで右寄せ */</span><br>
+      <span class="highlight">.mt-px</span>  { margin-top: <span class="highlight3">1px</span>; }  <span class="comment">/* 1px固定 */</span><br>
+      <span class="highlight">.-mt-px</span> { margin-top: <span class="highlight3">-1px</span>; } <span class="comment">/* -1px固定 */</span>
+    </div>
+  </div>
+
+  <!-- ===== 4. カスタムプロパティ & 任意値 ===== -->
+  <div class="section-card">
+    <div class="section-title">🔧 セクション4: カスタムプロパティ & 任意値</div>
+    <div class="section-subtitle">デザイントークンや好きな値を直接指定</div>
+
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div>
+        <p class="text-xs font-semibold text-gray-600 mb-2">カスタムプロパティ方式:</p>
+        <div class="code-block" style="font-size:12px">
+          <span class="comment">&lt;!-- CSS変数を参照 --&gt;</span><br>
+          <span class="highlight">mt-(--my-space)</span><br><br>
+          <span class="comment">/* 出力されるCSS: */</span><br>
+          margin-top: <span class="highlight3">var(--my-space)</span>;
+        </div>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-gray-600 mb-2">任意値方式:</p>
+        <div class="code-block" style="font-size:12px">
+          <span class="comment">&lt;!-- 任意のCSS値を直接指定 --&gt;</span><br>
+          <span class="highlight">mt-[20px]</span><br>
+          <span class="highlight">mt-[2em]</span><br>
+          <span class="highlight">mt-[5%]</span><br><br>
+          <span class="comment">/* 出力されるCSS: */</span><br>
+          margin-top: <span class="highlight3">20px</span>;<br>
+          margin-top: <span class="highlight3">2em</span>;<br>
+          margin-top: <span class="highlight3">5%</span>;
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+      <p class="text-sm text-indigo-800">
+        <strong>💡 使い分け:</strong><br>
+        • <code>mt-(--my-space)</code> → デザインシステムのCSS変数を使いたいとき<br>
+        • <code>mt-[20px]</code> → 規定スケール外のピンポイントな値が必要なとき
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== 5. space-x / space-y ===== -->
+  <div class="section-card">
+    <div class="section-title">🔥 セクション5: space-x / space-y（これが一番複雑！）</div>
+    <div class="section-subtitle">子要素の「間」に自動でマージンを入れる</div>
+
+    <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+      <p class="text-sm text-red-800">
+        <strong>⚡ 重要ポイント:</strong> <code>space-x-*</code> / <code>space-y-*</code> は<strong>親要素</strong>に付けるクラス。
+        各子要素に個別にマージンを付けるのではなく、<strong>最後の子以外</strong>（<code>:not(:last-child)</code>）にマージンが自動適用される！
+      </p>
+    </div>
+
+    <!-- space-x デモ -->
+    <div class="mb-6">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="badge badge-blue">space-x-4</span>
+        <span class="text-xs text-gray-500">横方向の子要素間スペース</span>
+      </div>
+      <div style="background:#e2e8f0;border-radius:8px;padding:16px;border:2px solid #94a3b8">
+        <div style="display:flex;align-items:center;position:relative">
+          <div style="background:#3b82f6;color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600">A</div>
+          <div style="width:16px;background:rgba(239,68,68,0.2);border-left:2px dashed #ef4444;border-right:2px dashed #ef4444;height:36px;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:8px;color:#ef4444;font-weight:700">16px</span>
+          </div>
+          <div style="background:#3b82f6;color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600">B</div>
+          <div style="width:16px;background:rgba(239,68,68,0.2);border-left:2px dashed #ef4444;border-right:2px dashed #ef4444;height:36px;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:8px;color:#ef4444;font-weight:700">16px</span>
+          </div>
+          <div style="background:#3b82f6;color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600">C</div>
+          <div style="margin-left:8px;font-size:10px;color:#64748b">← Cの後はマージンなし！</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- space-y デモ -->
+    <div class="mb-6">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="badge badge-purple">space-y-4</span>
+        <span class="text-xs text-gray-500">縦方向の子要素間スペース</span>
+      </div>
+      <div style="background:#e2e8f0;border-radius:8px;padding:16px;border:2px solid #94a3b8;max-width:300px">
+        <div style="display:flex;flex-direction:column;align-items:stretch">
+          <div style="background:#8b5cf6;color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;text-align:center">Item 1</div>
+          <div style="height:16px;background:rgba(239,68,68,0.2);border-top:2px dashed #ef4444;border-bottom:2px dashed #ef4444;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:8px;color:#ef4444;font-weight:700">↕ 16px</span>
+          </div>
+          <div style="background:#8b5cf6;color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;text-align:center">Item 2</div>
+          <div style="height:16px;background:rgba(239,68,68,0.2);border-top:2px dashed #ef4444;border-bottom:2px dashed #ef4444;display:flex;align-items:center;justify-content:center">
+            <span style="font-size:8px;color:#ef4444;font-weight:700">↕ 16px</span>
+          </div>
+          <div style="background:#8b5cf6;color:white;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;text-align:center">Item 3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 仕組みの詳細解説 -->
+    <div class="bg-gray-50 rounded-lg p-4 mb-4">
+      <p class="text-sm font-bold text-gray-700 mb-2">🔍 CSSの仕組みを分解して理解:</p>
+      <div class="code-block" style="font-size:11px">
+        <span class="comment">/* space-x-4 が生成するCSS */</span><br>
+        <span class="highlight">.space-x-4 > :not(:last-child)</span> {<br>
+        &nbsp;&nbsp;<span class="highlight2">--tw-space-x-reverse</span>: <span class="highlight3">0</span>;<br><br>
+        &nbsp;&nbsp;<span class="comment">/* 通常(LTR)では reverse=0 なので: */</span><br>
+        &nbsp;&nbsp;<span class="comment">/* margin-inline-start: calc(16px * 0) = 0px      ← 左側マージンなし */</span><br>
+        &nbsp;&nbsp;<span class="highlight">margin-inline-start</span>: calc(calc(var(--spacing) * 4) * <span class="highlight2">var(--tw-space-x-reverse)</span>);<br><br>
+        &nbsp;&nbsp;<span class="comment">/* margin-inline-end: calc(16px * (1-0)) = 16px   ← 右側に16pxマージン */</span><br>
+        &nbsp;&nbsp;<span class="highlight">margin-inline-end</span>: calc(calc(var(--spacing) * 4) * calc(1 - <span class="highlight2">var(--tw-space-x-reverse)</span>));<br>
+        }
+      </div>
+    </div>
+
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+      <p class="text-sm text-blue-800">
+        <strong>📝 つまりこういうこと:</strong><br><br>
+        ① <code>:not(:last-child)</code> → <strong>最後の子以外</strong>に適用<br>
+        ② <code>--tw-space-x-reverse: 0</code> の時 → <strong>右側(end)だけ</strong>にマージン<br>
+        ③ <code>--tw-space-x-reverse: 1</code> の時 → <strong>左側(start)だけ</strong>にマージン<br><br>
+        なぜ <code>margin-inline-start/end</code> ？ → <strong>RTL(右から左)言語</strong>に自動対応するため！
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== 6. space-x-reverse / space-y-reverse ===== -->
+  <div class="section-card">
+    <div class="section-title">🔄 セクション6: space-x-reverse / space-y-reverse</div>
+    <div class="section-subtitle">flex-row-reverse等で要素の順序が逆の場合に使う</div>
+
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <!-- 通常順序 -->
+      <div>
+        <p class="text-xs font-semibold text-gray-600 mb-2">flex-row + space-x-4（通常）:</p>
+        <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8">
+          <div style="display:flex;gap:0;align-items:center">
+            <div style="background:#3b82f6;color:white;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600">1st</div>
+            <div style="width:16px;min-height:30px;background:rgba(34,197,94,0.2);border-left:1px dashed #22c55e;border-right:1px dashed #22c55e"></div>
+            <div style="background:#3b82f6;color:white;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600">2nd</div>
+            <div style="width:16px;min-height:30px;background:rgba(34,197,94,0.2);border-left:1px dashed #22c55e;border-right:1px dashed #22c55e"></div>
+            <div style="background:#3b82f6;color:white;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600">3rd</div>
+          </div>
+          <p style="font-size:10px;color:#16a34a;margin-top:8px;text-align:center">✅ margin-inline-end で右側にマージン</p>
+        </div>
+      </div>
+
+      <!-- 逆順序 -->
+      <div>
+        <p class="text-xs font-semibold text-gray-600 mb-2">flex-row-reverse + space-x-reverse + space-x-4:</p>
+        <div style="background:#e2e8f0;border-radius:8px;padding:12px;border:2px solid #94a3b8">
+          <div style="display:flex;flex-direction:row-reverse;gap:0;align-items:center">
+            <div style="background:#f59e0b;color:white;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600">1st</div>
+            <div style="width:16px;min-height:30px;background:rgba(239,68,68,0.2);border-left:1px dashed #ef4444;border-right:1px dashed #ef4444"></div>
+            <div style="background:#f59e0b;color:white;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600">2nd</div>
+            <div style="width:16px;min-height:30px;background:rgba(239,68,68,0.2);border-left:1px dashed #ef4444;border-right:1px dashed #ef4444"></div>
+            <div style="background:#f59e0b;color:white;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600">3rd</div>
+          </div>
+          <p style="font-size:10px;color:#ef4444;margin-top:8px;text-align:center">🔄 reverse=1 → margin-inline-start で左側にマージン</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block" style="font-size:12px">
+      <span class="comment">&lt;!-- 通常の順序 --&gt;</span><br>
+      &lt;div class="<span class="highlight">flex space-x-4</span>"&gt;...&lt;/div&gt;<br><br>
+      <span class="comment">&lt;!-- 逆順の場合は space-x-reverse を追加 --&gt;</span><br>
+      &lt;div class="<span class="highlight">flex flex-row-reverse space-x-4 space-x-reverse</span>"&gt;...&lt;/div&gt;<br><br>
+      <span class="comment">/* space-x-reverse が生成するCSS */</span><br>
+      <span class="highlight">.space-x-reverse > :not(:last-child)</span> {<br>
+      &nbsp;&nbsp;<span class="highlight2">--tw-space-x-reverse</span>: <span class="highlight3">1</span>; <span class="comment">/* これで start/end のマージンが入れ替わる */</span><br>
+      }
+    </div>
+
+    <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 mt-4">
+      <p class="text-sm text-purple-800">
+        <strong>💡 なぜ必要？:</strong> <code>flex-row-reverse</code> は<strong>DOM上の順序</strong>は変えずに<strong>見た目の順序</strong>だけ反転する。
+        でも <code>:not(:last-child)</code> はDOM順序で判定されるので、マージンの付く方向もreverseに合わせて反転させる必要がある！
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== 7. space-x vs gap の比較 ===== -->
+  <div class="section-card">
+    <div class="section-title">⚡ セクション7: space-x vs gap — どっちを使うべき？</div>
+    <div class="section-subtitle">モダンCSS では gap の方が推奨される場面が多い</div>
+
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div>
+        <p class="text-xs font-semibold text-gray-600 mb-2">space-x-4:</p>
+        <div class="code-block" style="font-size:11px">
+          &lt;div class="<span class="highlight">flex space-x-4</span>"&gt;<br>
+          &nbsp;&nbsp;&lt;div&gt;A&lt;/div&gt;<br>
+          &nbsp;&nbsp;&lt;div&gt;B&lt;/div&gt;<br>
+          &nbsp;&nbsp;&lt;div&gt;C&lt;/div&gt;<br>
+          &lt;/div&gt;
+        </div>
+        <ul class="mt-2 text-xs text-gray-600" style="list-style:none;padding:0">
+          <li>🟡 margin を使うので折り返しに弱い</li>
+          <li>🟡 :last-child 依存で動的リストに注意</li>
+          <li>🟢 reverse 対応可能</li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-gray-600 mb-2">gap-4 (推奨):</p>
+        <div class="code-block" style="font-size:11px">
+          &lt;div class="<span class="highlight">flex gap-4</span>"&gt;<br>
+          &nbsp;&nbsp;&lt;div&gt;A&lt;/div&gt;<br>
+          &nbsp;&nbsp;&lt;div&gt;B&lt;/div&gt;<br>
+          &nbsp;&nbsp;&lt;div&gt;C&lt;/div&gt;<br>
+          &lt;/div&gt;
+        </div>
+        <ul class="mt-2 text-xs text-gray-600" style="list-style:none;padding:0">
+          <li>🟢 折り返し（flex-wrap）でも正しく動作</li>
+          <li>🟢 子要素数に依存しない</li>
+          <li>🟢 よりシンプル</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+      <p class="text-sm text-green-800">
+        <strong>✅ 結論:</strong> 基本的には <code>gap</code> を使おう！ <code>space-x/y</code> は、<code>flex-row-reverse</code> との組み合わせや、
+        既存コードとの互換性が必要な場合に使う。Tailwind v4 でも <code>space-*</code> はサポートされているが、
+        新しいプロジェクトでは <code>gap</code> がベタープラクティス。
+      </p>
+    </div>
+  </div>
+
+  <!-- ===== まとめ ===== -->
+  <div class="section-card" style="background:linear-gradient(135deg,#eff6ff,#f5f3ff)">
+    <div class="section-title">📋 まとめチートシート</div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse mt-2">
+        <thead>
+          <tr style="background:#1e293b;color:white">
+            <th class="text-left p-3 rounded-tl-lg">パターン</th>
+            <th class="text-left p-3">意味</th>
+            <th class="text-left p-3 rounded-tr-lg">例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="bg-white"><td class="p-3 border font-mono text-blue-600">mt-&lt;n&gt;</td><td class="p-3 border">上マージン = n × 4px</td><td class="p-3 border font-mono text-xs">mt-4 → 16px</td></tr>
+          <tr class="bg-gray-50"><td class="p-3 border font-mono text-red-600">-mt-&lt;n&gt;</td><td class="p-3 border">負の上マージン（上に引く）</td><td class="p-3 border font-mono text-xs">-mt-4 → -16px</td></tr>
+          <tr class="bg-white"><td class="p-3 border font-mono text-purple-600">mt-auto</td><td class="p-3 border">自動マージン（寄せ/中央揃え）</td><td class="p-3 border font-mono text-xs">Flexで下に押す</td></tr>
+          <tr class="bg-gray-50"><td class="p-3 border font-mono text-green-600">mt-px</td><td class="p-3 border">1px固定マージン</td><td class="p-3 border font-mono text-xs">ボーダー微調整</td></tr>
+          <tr class="bg-white"><td class="p-3 border font-mono text-indigo-600">mt-(--var)</td><td class="p-3 border">CSS変数を参照</td><td class="p-3 border font-mono text-xs">デザイントークン</td></tr>
+          <tr class="bg-gray-50"><td class="p-3 border font-mono text-amber-600">mt-[20px]</td><td class="p-3 border">任意の値を直接指定</td><td class="p-3 border font-mono text-xs">ピンポイント調整</td></tr>
+          <tr class="bg-white"><td class="p-3 border font-mono text-blue-600">space-x-&lt;n&gt;</td><td class="p-3 border">子要素の横方向の間隔</td><td class="p-3 border font-mono text-xs">親に付ける</td></tr>
+          <tr class="bg-gray-50"><td class="p-3 border font-mono text-purple-600">space-y-&lt;n&gt;</td><td class="p-3 border">子要素の縦方向の間隔</td><td class="p-3 border font-mono text-xs">親に付ける</td></tr>
+          <tr class="bg-white"><td class="p-3 border font-mono text-red-600">space-x-reverse</td><td class="p-3 border">逆順時のマージン方向反転</td><td class="p-3 border font-mono text-xs">flex-row-reverse時</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="text-center text-gray-400 text-xs mt-8 pb-8">
+    TailwindCSS v4 Space & Margin Visual Guide — Made for Raphtalia 🦝
+  </div>
+</div>
+
+</body>
+</html>
